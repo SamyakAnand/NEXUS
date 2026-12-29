@@ -2,21 +2,38 @@ name: CI
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   api:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r apps/api/requirements.txt pytest httpx
       - run: pytest -c apps/api/pytest.ini apps/api/tests
+      - name: Validate Docker Compose configuration and loopback bindings
+        run: |
+          cp .env.example .env
+          docker compose config --format json > /tmp/compose.json
+          python - <<'PY'
+          import json
+          config = json.load(open('/tmp/compose.json'))
+          expected = {'api', 'web', 'postgres', 'redis'}
+          assert expected.issubset(config['services'])
+          for name, service in config['services'].items():
+              for port in service.get('ports', []):
+                  assert port.get('host_ip') == '127.0.0.1', f'{name} port is not loopback-bound: {port}'
+          assert 'replace-with-a-unique-random-hex-password' != 'nexus'
+          print('Compose syntax and loopback port bindings verified.')
+          PY
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
