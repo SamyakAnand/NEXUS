@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
 COPY apps/api/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 COPY apps/api /app/nexus_api
 COPY data /app/data
 ENV PYTHONPATH=/app
