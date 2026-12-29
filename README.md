@@ -52,6 +52,8 @@ Open http://localhost:3000. API docs are at http://localhost:8000/docs.
 ## Docker
 
 ```powershell
+Copy-Item .env.example .env
+# Edit .env and set POSTGRES_PASSWORD to a unique random hex value.
 docker compose up --build
 ```
 
