@@ -4,8 +4,10 @@ services:
       context: .
       dockerfile: docker/api.Dockerfile
     env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://nexus:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/nexus
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - nexus_data:/app/data
     depends_on:
@@ -20,17 +22,17 @@ services:
     environment:
       BACKEND_URL: http://api:8000
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       - api
   postgres:
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: nexus
-      POSTGRES_PASSWORD: nexus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: nexus
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - nexus_pg:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/001-nexus.sql:ro
@@ -42,7 +44,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 volumes:
   nexus_data:
   nexus_pg:
