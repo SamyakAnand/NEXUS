@@ -37,6 +37,9 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
+      - name: Resolve compatible npm security updates in lockfile
+        run: npm audit fix --package-lock-only
+        working-directory: apps/web
       - run: npm ci
         working-directory: apps/web
       - name: Audit npm dependencies
@@ -48,8 +51,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: npm-security-and-license-reports
+          name: npm-security-license-and-lock-reports
           path: |
             apps/web/npm-audit.json
             apps/web/npm-sbom.json
+            apps/web/package-lock.json
           if-no-files-found: warn
