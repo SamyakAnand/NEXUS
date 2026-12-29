@@ -32,6 +32,8 @@ jobs:
           assert password and password != 'nexus', 'Default database password must not be used'
           print('Compose syntax and loopback port bindings verified.')
           PY
+      - name: Build API container with hash-locked requirements
+        run: docker compose build api
   web:
     runs-on: ubuntu-latest
     steps:
