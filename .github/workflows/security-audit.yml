@@ -1,11 +1,12 @@
 name: Security and dependency audit
 on:
   push:
+  pull_request:
   schedule:
     - cron: "17 8 * * 1"
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   secret-scan:
     runs-on: ubuntu-latest
@@ -74,46 +75,3 @@ jobs:
             apps/web/npm-sbom.json
             apps/web/package-lock.json
           if-no-files-found: warn
-  commit-lockfiles:
-    if: github.event_name == 'push' && github.ref_name == 'oss-readiness-hardening'
-    concurrency:
-      group: dependency-lock-update-${{ github.ref }}
-      cancel-in-progress: false
-    needs:
-      - python-audit
-      - node-audit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
-        with:
-          name: python-security-and-license-reports
-          path: audit/python
-      - uses: actions/download-artifact@v7
-        with:
-          name: npm-security-license-and-lock-reports
-          path: audit/npm
-      - name: Verify audit results and stage lockfiles
-        run: |
-          python - <<'PY'
-          import json
-          npm = json.load(open('audit/npm/npm-audit.json'))
-          assert npm['metadata']['vulnerabilities']['total'] == 0, 'npm vulnerabilities remain'
-          pip = json.load(open('audit/python/pip-audit.json'))
-          assert not any(dep.get('vulns') for dep in pip['dependencies']), 'Python vulnerabilities remain'
-          PY
-          cp "$(find audit/npm -name package-lock.json -print -quit)" apps/web/package-lock.json
-          cp "$(find audit/python -name uv.lock -print -quit)" apps/api/uv.lock
-          cp "$(find audit/python -name requirements.lock -print -quit)" apps/api/requirements.lock
-      - name: Commit clean dependency lockfiles
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps/web/package-lock.json apps/api/uv.lock apps/api/requirements.lock
-          if git diff --cached --quiet; then
-            echo "Dependency lockfiles are already current."
-            exit 0
-          fi
-          git commit -m "build: add audited dependency lockfiles"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
