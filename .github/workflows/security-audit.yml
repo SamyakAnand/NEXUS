@@ -77,6 +77,9 @@ jobs:
           if-no-files-found: warn
   commit-lockfiles:
     if: github.event_name == 'push' && github.ref_name == 'oss-readiness-hardening'
+    concurrency:
+      group: dependency-lock-update-${{ github.ref }}
+      cancel-in-progress: false
     needs:
       - python-audit
       - node-audit
@@ -113,4 +116,5 @@ jobs:
             exit 0
           fi
           git commit -m "build: add audited dependency lockfiles"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
