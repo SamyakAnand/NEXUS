@@ -29,6 +29,7 @@ jobs:
       - name: Resolve and export reproducible Python dependency lock
         run: |
           uv lock --project apps/api
+          uv export --project apps/api --no-dev --locked --format requirements-txt --output-file apps/api/requirements.txt
           uv export --project apps/api --all-groups --locked --format requirements-txt --output-file apps/api/requirements.lock
       - name: Install locked project dependencies and audit tools
         run: python -m pip install -r apps/api/requirements.lock pip-audit pip-licenses
@@ -45,6 +46,7 @@ jobs:
             python-licenses.json
             apps/api/uv.lock
             apps/api/requirements.lock
+            apps/api/requirements.txt
           if-no-files-found: warn
   node-audit:
     runs-on: ubuntu-latest
