@@ -26,7 +26,8 @@ jobs:
           for name, service in config['services'].items():
               for port in service.get('ports', []):
                   assert port.get('host_ip') == '127.0.0.1', f'{name} port is not loopback-bound: {port}'
-          assert 'replace-with-a-unique-random-hex-password' != 'nexus'
+          password = config['services']['postgres']['environment']['POSTGRES_PASSWORD']
+          assert password and password != 'nexus', 'Default database password must not be used'
           print('Compose syntax and loopback port bindings verified.')
           PY
   web:
