@@ -1,7 +1,6 @@
 name: Security and dependency audit
 on:
   push:
-  pull_request:
   schedule:
     - cron: "17 8 * * 1"
   workflow_dispatch:
